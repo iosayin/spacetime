@@ -18,6 +18,11 @@ const parseMs = function (str: string = ''): number {
   return Number(str) || 0
 }
 
+// '2pm' → 14. Set this directly - 2am may not exist on this day, even when 2pm does
+const to24Hour = (hour: number, ampm: string): number => {
+  return (hour % 12) + (ampm === 'pm' ? 12 : 0)
+}
+
 const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
   str = str.trim().toLowerCase()
   if (!str) {
@@ -37,14 +42,10 @@ const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
       s.epoch = null
       return s
     }
-    s = s.hour(h)
+    s = s.hour(ampm ? to24Hour(h, suffix) : h)
     s = s.minute(m)
     s = s.second(Number(sec || 0))
     s = s.millisecond(parseMs(ms))
-    //parse-out am/pm
-    if (ampm) {
-      s = s.ampm(suffix)
-    }
     return s
   }
 
@@ -57,8 +58,7 @@ const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
       s.epoch = null
       return s
     }
-    s = s.hour(arr[1] || 0)
-    s = s.ampm(arr[2])
+    s = s.hour(to24Hour(h, arr[2]))
     s = s.startOf('hour')
     return s
   }
